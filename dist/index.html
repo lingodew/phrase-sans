@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phrase Sans — Auto-highlight English phrases as you type</title>
+<style>
+@font-face {
+  font-family: "Phrase Sans";
+  src: url("PhraseSans.woff2") format("woff2"), url("PhraseSans.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-subtle: #f1f3f8;
+  --border: #e3e7f0;
+  --ink: #16181d;
+  --ink-2: #525866;
+  --ink-3: #868e9c;
+  --verb: #1b84f6;
+  --idiom: #9333ea;
+  --expr: #e58600;
+  --accent: #1b84f6;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f141c;
+  --surface: #171e29;
+  --surface-subtle: #1f2836;
+  --border: #2b3648;
+  --ink: #eef2f8;
+  --ink-2: #a5b0c2;
+  --ink-3: #6c788c;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) clamp(16px, 5vw, 40px) 72px;
+  max-width: 1020px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 5.5vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.word-phrase {
+  text-decoration: underline wavy var(--verb) 0.065em;
+  text-underline-offset: 0.12em;
+  text-decoration-skip-ink: none;
+}
+
+.word-sans {
+  text-decoration: underline wavy var(--idiom) 0.065em;
+  text-underline-offset: 0.12em;
+  text-decoration-skip-ink: none;
+}
+
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover { background: var(--surface-subtle); }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: #1470d6; border-color: #1470d6; }
+
+.lead {
+  margin: 18px 0 26px;
+  max-width: 720px;
+  color: var(--ink-2);
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.5;
+}
+
+.legend-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cat-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cat-pill[aria-pressed="false"] {
+  opacity: 0.42;
+  background: transparent;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cat-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+main {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(18px, 3.5vw, 34px);
+  box-shadow: var(--shadow);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.samples, .style-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.samples button, .style-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 13px/1 inherit;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.samples button:hover, .style-switch button:hover {
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.samples button[aria-pressed="true"],
+.style-switch button[aria-pressed="true"] {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.controls-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle input {
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  padding: 3px;
+  transition: background 0.15s ease;
+}
+
+.toggle input::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.toggle input:checked { background: var(--accent); }
+.toggle input:checked::before { transform: translateX(16px); }
+
+#editor {
+  font-family: "Phrase Sans", -apple-system, sans-serif;
+  font-size: clamp(18px, 2.2vw, 21px);
+  line-height: 1.85;
+  font-kerning: normal;
+  letter-spacing: normal;
+  min-height: 13em;
+  margin: 26px 0 22px;
+  outline: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  caret-color: var(--accent);
+}
+
+#editor:empty::before {
+  content: attr(data-hint);
+  color: var(--ink-3);
+}
+
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tip code, .css-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 13px/1 inherit;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.link-btn:hover { background: var(--surface-subtle); color: var(--ink); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+pre {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--ink);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+
+.stat strong {
+  display: block;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.stat span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+footer.page-footer {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+footer.page-footer a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1><span class="word-phrase">Phrase</span> <span class="word-sans">Sans</span></h1>
+    <span class="badge">v1.0 · Pure OpenType · Zero JS</span>
+  </div>
+  <div class="actions">
+    <button class="btn" id="themeBtn" type="button" title="Toggle light / dark theme">Dark mode</button>
+    <a class="btn" href="PhraseSans.woff2" download>WOFF2 (726 KB)</a>
+    <a class="btn btn-primary" href="PhraseSans.ttf" download>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1.5v9.5m-3.8-3.5L8 11.3l3.8-3.8M2 12v2.5h12V12"/></svg>
+      Download TTF
+    </a>
+  </div>
+</header>
+
+<p class="lead">
+  An OpenType font that automatically highlights <strong>8,811</strong> English phrases
+  (<strong>116,000+</strong> inflected, slot-filled &amp; separable forms) in three semantic colors as you type.
+  Every highlight below is rendered purely by the font.
+</p>
+
+<div class="legend-bar">
+  <div class="cat-pills" role="group" aria-label="Toggle phrase categories">
+    <button class="cat-pill" type="button" data-cat="verb" aria-pressed="true">
+      <span class="dot" style="background:var(--verb)"></span>
+      Phrasal Verbs
+      <span class="cat-count">4,064</span>
+    </button>
+    <button class="cat-pill" type="button" data-cat="idiom" aria-pressed="true">
+      <span class="dot" style="background:var(--idiom)"></span>
+      Idioms
+      <span class="cat-count">2,790</span>
+    </button>
+    <button class="cat-pill" type="button" data-cat="expr" aria-pressed="true">
+      <span class="dot" style="background:var(--expr)"></span>
+      Expressions
+      <span class="cat-count">1,957</span>
+    </button>
+  </div>
+  <span class="css-pill" id="cssReadout">font-feature-settings: "calt" 1;</span>
+</div>
+
+<main>
+  <div class="toolbar">
+    <div class="samples" id="samples" role="group" aria-label="Sample passages">
+      <button type="button" data-idx="0" aria-pressed="true">Podcast</button>
+      <button type="button" data-idx="1" aria-pressed="false">Work Email</button>
+      <button type="button" data-idx="2" aria-pressed="false">Short Story</button>
+      <button type="button" data-idx="3" aria-pressed="false">Boundary Lab</button>
+    </div>
+    <div class="controls-right">
+      <div class="style-switch" id="styles" role="group" aria-label="Annotation style">
+        <button type="button" data-style="wave" aria-pressed="true">Wavy</button>
+        <button type="button" data-style="bar" aria-pressed="false">Solid</button>
+        <button type="button" data-style="hl" aria-pressed="false">Highlight</button>
+      </div>
+      <label class="toggle">
+        <input id="masterToggle" type="checkbox" checked>
+        Annotations
+      </label>
+    </div>
+  </div>
+
+  <div
+    id="editor"
+    contenteditable="plaintext-only"
+    role="textbox"
+    aria-label="Phrase Sans live editor"
+    aria-multiline="true"
+    spellcheck="false"
+    data-hint="Type or paste any English paragraph here…"
+  ></div>
+
+  <div class="editor-footer">
+    <div class="tip">
+      <span>Try editing:</span>
+      <code>pick it up</code> → <code>pick it upstairs</code>
+      <span>(underline clears on word boundaries!)</span>
+    </div>
+    <div class="footer-actions">
+      <span id="wordCount">0 words</span>
+      <button class="link-btn" id="clearBtn" type="button">Clear</button>
+    </div>
+  </div>
+</main>
+
+<section class="cards">
+  <div class="card">
+    <h2>Use on the web</h2>
+    <p>Drop <code>PhraseSans.woff2</code> beside your stylesheet. Toggle styles or filter categories using pure OpenType stylistic sets — no JavaScript parser needed.</p>
+    <pre>@font-face {
+  font-family: "Phrase Sans";
+  src: url("./PhraseSans.woff2") format("woff2");
+}
+.reading {
+  font-family: "Phrase Sans", sans-serif;
+  font-feature-settings: "calt" 1; /* + "ss01" solid, "ss02" highlight */
+  /* Optional filters: "ss04" hide verbs, "ss05" idioms, "ss06" exprs */
+}</pre>
+  </div>
+
+  <div class="card">
+    <h2>How the font works</h2>
+    <p>Built on <strong>Inter Regular</strong> with a 5-pass 1-to-1 OpenType GSUB pipeline (<code>calt</code>) and <code>COLR</code> v0 / <code>CPAL</code> color layers. Kerning and glyph advances stay bit-for-bit identical in every mode.</p>
+    <div class="stats-grid">
+      <div class="stat"><strong>8,811</strong><span>Curated headwords</span></div>
+      <div class="stat"><strong>116,077</strong><span>Matched phrase forms</span></div>
+      <div class="stat"><strong>3 × 3</strong><span>Categories × styles</span></div>
+      <div class="stat"><strong>0 px</strong><span>Layout shift on toggle</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="page-footer">
+  <span>Outlines from <a href="https://rsms.me/inter/" target="_blank" rel="noopener">Inter</a> (<a href="OFL.txt">SIL OFL 1.1</a>) · Lexicon from Wiktionary / kaikki (CC BY-SA 4.0) &amp; ECDICT (MIT) · Inspired by <a href="https://github.com/context-dot-dev/slopsans" target="_blank" rel="noopener">Slop Sans</a>.</span>
+  <span>Works offline in Chrome, Safari, Firefox, and desktop apps supporting OpenType <code>calt</code> + <code>COLR</code>.</span>
+</footer>
+
+<script>
+const SAMPLES = [
+  `When I first moved to a new city on my own, I felt like I was in over my head. At first, even simple errands turned out to be harder than expected, and I had to figure them out step by step.\n\nFor example, I couldn’t make up my mind about which neighborhood to settle down in, so I spent weeks checking out tiny apartments. By the way, my neighbors really broke the ice when they invited me over for dinner and helped me pick up a few local habits.\n\nOver time, things started to fall into place. Even though work piled up at the same time, at the end of the day I’m glad I stuck with it and didn’t give up.`,
+
+  `Hi Alex,\n\nThanks for following up so quickly. I took a look at the proposal and, to be honest, most of the milestones make sense right away.\n\nBefore we move forward, let’s nail it down with the design team so we don’t end up running out of time next week. In terms of scope, we can put off the secondary dashboard for now and focus on getting the core workflow off the ground.\n\nLet me know if anything else comes up — I look forward to catching up on Thursday!`,
+
+  `It was raining cats and dogs when Maya showed up at the train station. She had been under the weather all morning, yet she refused to call it off.\n\n“Of course I’m coming,” she laughed, breaking the ice before anyone could spill the beans about the surprise trip. She picked them up near the south exit, sorted out the tickets on the spot, and made sure nobody was left behind.\n\nOnce in a blue moon, a chaotic morning turns into the best story of the year.`,
+
+  `Live OpenType Boundary & Separable Verb Lab:\n\n1. Separable phrasal verbs:\n   Pick it up · picked them up · figure this out · turn her down · write it down\n\n2. Word-boundary guards (should NOT highlight):\n   pick it upstairs · pickup truck · breakdown lane · we are going to show you\n\n3. Longest-match priority:\n   At the end of the day vs. at the end\n   Let’s nail it down before we nail it.\n   Make up your mind before you make up a story.\n\n4. Inflections & smart quotes:\n   She broke the ice, felt like staying, and said “that’s it for now.”`
+];
+
+const editor = document.getElementById("editor");
+const sampleBtns = [...document.querySelectorAll("#samples button")];
+const styleBtns = [...document.querySelectorAll("#styles button")];
+const catPills = [...document.querySelectorAll(".cat-pill")];
+const masterToggle = document.getElementById("masterToggle");
+const cssReadout = document.getElementById("cssReadout");
+const wordCount = document.getElementById("wordCount");
+const clearBtn = document.getElementById("clearBtn");
+const themeBtn = document.getElementById("themeBtn");
+
+const state = {
+  enabled: true,
+  style: "wave", // wave | bar | hl
+  cats: { verb: true, idiom: true, expr: true },
+};
+
+function applyFeatures() {
+  const feats = [`"calt" ${state.enabled ? 1 : 0}`];
+  if (state.enabled) {
+    if (state.style === "bar") feats.push(`"ss01" 1`);
+    if (state.style === "hl") feats.push(`"ss02" 1`);
+    if (!state.cats.verb) feats.push(`"ss04" 1`);
+    if (!state.cats.idiom) feats.push(`"ss05" 1`);
+    if (!state.cats.expr) feats.push(`"ss06" 1`);
+  }
+  const value = feats.join(", ");
+  editor.style.fontFeatureSettings = value;
+  cssReadout.textContent = `font-feature-settings: ${value};`;
+}
+
+function updateCounts() {
+  const text = editor.innerText.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  wordCount.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+}
+
+function loadSample(idx) {
+  editor.textContent = SAMPLES[idx];
+  sampleBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+  updateCounts();
+}
+
+sampleBtns.forEach((btn) => {
+  btn.addEventListener("click", () => loadSample(Number(btn.dataset.idx)));
+});
+
+styleBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.style = btn.dataset.style;
+    styleBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    applyFeatures();
+  });
+});
+
+catPills.forEach((pill) => {
+  pill.addEventListener("click", () => {
+    const cat = pill.dataset.cat;
+    state.cats[cat] = !state.cats[cat];
+    pill.setAttribute("aria-pressed", String(state.cats[cat]));
+    applyFeatures();
+  });
+});
+
+masterToggle.addEventListener("change", () => {
+  state.enabled = masterToggle.checked;
+  applyFeatures();
+});
+
+clearBtn.addEventListener("click", () => {
+  editor.textContent = "";
+  editor.focus();
+  updateCounts();
+});
+
+editor.addEventListener("input", updateCounts);
+
+themeBtn.addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  themeBtn.textContent = dark ? "Dark mode" : "Light mode";
+});
+
+loadSample(0);
+applyFeatures();
+</script>
+</body>
+</html>

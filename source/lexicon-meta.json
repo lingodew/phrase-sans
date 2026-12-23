@@ -1,0 +1,43 @@
+{
+  "headwords_total": 8811,
+  "headwords_by_category": {
+    "expr": 1957,
+    "idiom": 2790,
+    "verb": 4064
+  },
+  "surface_phrases_total": 36022,
+  "surface_by_category": {
+    "expr": 2621,
+    "idiom": 12388,
+    "verb": 21013
+  },
+  "surface_word_lengths": {
+    "2": 14923,
+    "3": 13317,
+    "4": 6009,
+    "5": 1295,
+    "6": 478
+  },
+  "separable_pairs_total": 8895,
+  "separable_pronouns": [
+    "me",
+    "you",
+    "him",
+    "her",
+    "it",
+    "us",
+    "them",
+    "this",
+    "that"
+  ],
+  "skipped": {
+    "noisy": 18,
+    "multi_slot": 5,
+    "chars": 1
+  },
+  "sources": {
+    "epd": "epd-kaikki20261003-v4 (CC BY-SA 4.0 Wiktionary via kaikki.org)",
+    "ecdict": "ECDICT (MIT)",
+    "epc": "LingoDew curated English video corpus phrases"
+  }
+}
