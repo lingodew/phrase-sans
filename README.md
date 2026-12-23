@@ -2,7 +2,9 @@
 
 **An OpenType font that automatically highlights English phrases as you type — zero JavaScript required.**
 
-Inspired by [Slop Sans](https://github.com/context-dot-dev/slopsans) and built on [Inter](https://rsms.me/inter/) outlines, **Phrase Sans** embeds **8,811** curated English phrases (**116,077** inflected, slot-filled, and separable surface forms) directly into OpenType `GSUB` (`calt`) rules with 3-color `COLR` v0 / `CPAL` underlines:
+[Live Playground on lingodew.com/fonts](https://www.lingodew.com/fonts) · [Download v1.0.0 (TTF & WOFF2)](https://github.com/lingodew/phrase-sans/releases/latest) · [English Phrase Research](https://www.lingodew.com/research/english-phrasal-verbs-multi-word-expressions-youtube/)
+
+Built by [LingoDew](https://www.lingodew.com), inspired by [Slop Sans](https://github.com/context-dot-dev/slopsans), and based on [Inter](https://rsms.me/inter/) outlines, **Phrase Sans** embeds **8,811** curated English phrases (**116,077** inflected, slot-filled, and separable surface forms) directly into OpenType `GSUB` (`calt`) rules with 3-color `COLR` v0 / `CPAL` underlines:
 
 - **Blue (`#1B84F6`) — Phrasal Verbs & Verbal Phrases** (`4,064` headwords, e.g. *figure out*, *pick it up*, *come up with*)
 - **Purple (`#9333EA`) — Idioms** (`2,790` headwords, e.g. *break the ice*, *make up your mind*, *at the end of the day*)
