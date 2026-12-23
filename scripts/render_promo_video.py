@@ -28,7 +28,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 WIDTH = 1920
 HEIGHT = 1080
 FPS = 60
-DURATION = 24.5
+DURATION = 23.6
 SR = 48000
 
 DEW_BODY = "M560 87C590 84 606 108 620 141C660 235 740 345 800 450C835 520 848 590 846 650C846 830 720 944 520 944C330 944 195 840 192 660C186 540 260 410 360 270C430 172 500 100 560 87Z"
@@ -93,12 +93,12 @@ def synthesize_audio(out_wav: Path) -> None:
 
     # 1. Warm understated minimalist pad bed (C major 9 -> F major 7 -> A minor 9 -> C major 9)
     chords = [
-        (0.0, 4.5, [261.63, 329.63, 392.00, 493.88]),       # Cmaj7
-        (4.5, 7.0, [220.00, 261.63, 329.63, 392.00, 493.88]),  # Am9 (rich reveal)
-        (7.0, 13.4, [174.61, 261.63, 329.63, 392.00]),      # Fmaj9
-        (13.4, 16.6, [196.00, 293.66, 329.63, 392.00]),     # G6
-        (16.6, 21.0, [220.00, 329.63, 392.00, 493.88]),     # Am9
-        (21.0, 24.5, [130.81, 261.63, 329.63, 392.00, 587.33]),  # Cmaj9 warm resolve
+        (0.0, 3.6, [261.63, 329.63, 392.00, 493.88]),       # Cmaj7
+        (3.6, 6.1, [220.00, 261.63, 329.63, 392.00, 493.88]),  # Am9 (rich reveal)
+        (6.1, 12.5, [174.61, 261.63, 329.63, 392.00]),      # Fmaj9
+        (12.5, 15.7, [196.00, 293.66, 329.63, 392.00]),     # G6
+        (15.7, 20.1, [220.00, 329.63, 392.00, 493.88]),     # Am9
+        (20.1, 23.6, [130.81, 261.63, 329.63, 392.00, 587.33]),  # Cmaj9 warm resolve
     ]
     for t0, t1, freqs in chords:
         dur = t1 - t0 + 0.35
@@ -109,54 +109,52 @@ def synthesize_audio(out_wav: Path) -> None:
             detune = 1.0 + (fi - 1.5) * 0.0012
             pad += np.sin(2 * math.pi * f * detune * t) * 0.22
             pad += np.sin(2 * math.pi * f * 2 * detune * t) * 0.04
-        fade_in = np.minimum(1.0, t / 0.25)
+        fade_in = np.minimum(1.0, t / 0.18)
         fade_out = np.minimum(1.0, np.maximum(0.0, (dur - t) / 0.5))
         add_mono(t0, pad * fade_in * fade_out, pan=0.0, gain=0.14)
 
-    # 2. Beat 1: Hook words + 3-color wave draw chime
-    for wt, f in [(0.18, 392.0), (1.05, 440.0), (1.92, 523.25)]:
-        add_mono(wt, soft_tone(f, 0.38, attack=0.005), pan=-0.1, gain=0.14)
-        add_mono(wt, keyclick(1.0), pan=-0.05, gain=0.22)
-    # 3-color wavy underline sweep triad (Blue -> Purple -> Amber)
-    for dt, f, p in [(2.65, 523.25, -0.3), (2.98, 659.25, 0.0), (3.30, 783.99, 0.3)]:
-        add_mono(dt, soft_tone(f, 0.55, attack=0.006), pan=p, gain=0.16)
+    # 2. Beat 1: Immediate opening triad + category legend chimes
+    for dt, f, p in [(0.12, 523.25, -0.25), (0.36, 659.25, 0.0), (0.60, 783.99, 0.25)]:
+        add_mono(dt, soft_tone(f, 0.55, attack=0.006), pan=p, gain=0.15)
+    for dt, f, p in [(1.25, 587.33, -0.3), (1.42, 783.99, 0.0), (1.59, 987.77, 0.3)]:
+        add_mono(dt, soft_tone(f, 0.45, attack=0.006), pan=p, gain=0.13)
 
-    # 3. Scene transitions (subtle silk whooshes + deep reveal hit)
-    for ct in (4.42, 6.92, 13.32, 16.52, 20.92):
-        add_mono(ct, whoosh(0.26), pan=0.0, gain=0.24)
+    # 3. Scene transitions (clean sub-glide + shimmer)
+    for ct in (3.52, 6.02, 12.42, 15.62, 20.02):
+        add_mono(ct, whoosh(0.24), pan=0.0, gain=0.24)
     # Brand reveal warm chord bell
-    for dt, f in [(4.52, 523.25), (4.58, 659.25), (4.64, 783.99), (4.70, 987.77)]:
+    for dt, f in [(3.62, 523.25), (3.68, 659.25), (3.74, 783.99), (3.80, 987.77)]:
         add_mono(dt, soft_tone(f, 0.9, attack=0.01), pan=0.0, gain=0.13)
 
     # 4. Beat 3: macOS dropdown click + Phrase Sans selection + style switches
-    add_mono(8.25, mouse_click(), pan=-0.25, gain=0.36)   # open dropdown
-    add_mono(9.80, mouse_click(), pan=-0.15, gain=0.40)   # select Phrase Sans
+    add_mono(7.35, mouse_click(), pan=-0.25, gain=0.36)   # open dropdown
+    add_mono(8.90, mouse_click(), pan=-0.15, gain=0.40)   # select Phrase Sans
     # Instant 3-color sparkle triad when Phrase Sans activates!
-    for dt, f, p in [(9.84, 587.33, -0.3), (9.92, 783.99, 0.0), (10.00, 1046.5, 0.3)]:
+    for dt, f, p in [(8.94, 587.33, -0.3), (9.02, 783.99, 0.0), (9.10, 1046.5, 0.3)]:
         add_mono(dt, soft_tone(f, 0.65, attack=0.005), pan=p, gain=0.16)
-    # Style toggles: Solid (11.20s) & Highlight (12.15s)
-    add_mono(11.18, mouse_click(), pan=0.1, gain=0.30)
-    add_mono(11.21, soft_tone(659.25, 0.32, attack=0.005), pan=0.1, gain=0.13)
-    add_mono(12.12, mouse_click(), pan=0.2, gain=0.30)
-    add_mono(12.15, soft_tone(880.0, 0.42, attack=0.005), pan=0.2, gain=0.15)
+    # Style toggles: Solid (10.30s) & Highlight (11.25s)
+    add_mono(10.28, mouse_click(), pan=0.1, gain=0.30)
+    add_mono(10.31, soft_tone(659.25, 0.32, attack=0.005), pan=0.1, gain=0.13)
+    add_mono(11.22, mouse_click(), pan=0.2, gain=0.30)
+    add_mono(11.25, soft_tone(880.0, 0.42, attack=0.005), pan=0.2, gain=0.15)
 
     # 5. Beat 4: 3 big stats pop in
-    for st, f, p in [(13.70, 523.25, -0.35), (14.02, 659.25, 0.0), (14.34, 783.99, 0.35)]:
+    for st, f, p in [(12.80, 523.25, -0.35), (13.12, 659.25, 0.0), (13.44, 783.99, 0.35)]:
         add_mono(st, soft_tone(f, 0.50, attack=0.005), pan=p, gain=0.15)
 
     # 6. Beat 5: "She picked it up" -> typing "stairs." + ascending stair chime!
-    add_mono(16.72, soft_tone(587.33, 0.45, attack=0.006), pan=0.0, gain=0.12)
+    add_mono(15.82, soft_tone(587.33, 0.45, attack=0.006), pan=0.0, gain=0.12)
     ext = "stairs."
     for i in range(len(ext)):
-        kt = 18.02 + i * 0.115
+        kt = 17.12 + i * 0.115
         add_mono(kt, keyclick(0.95 + i * 0.04), pan=-0.1 + i * 0.04, gain=0.34)
     # Word-boundary clear sparkle arpeggio (as stairs rise!)
     for i, f in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.5]):
-        add_mono(18.12 + i * 0.085, soft_tone(f, 0.55, attack=0.006), pan=-0.3 + i * 0.15, gain=0.12)
+        add_mono(17.22 + i * 0.085, soft_tone(f, 0.55, attack=0.006), pan=-0.3 + i * 0.15, gain=0.12)
 
     # 7. Beat 6: Closing card warm resolve chime
     for i, f in enumerate([523.25, 659.25, 783.99, 1046.5]):
-        add_mono(21.12 + i * 0.06, soft_tone(f, 1.5, attack=0.012), pan=-0.15 + i * 0.1, gain=0.13)
+        add_mono(20.22 + i * 0.06, soft_tone(f, 1.5, attack=0.012), pan=-0.15 + i * 0.1, gain=0.13)
 
     # Master soft limiting & clean fade-out
     tail = int(0.8 * SR)
@@ -221,14 +219,16 @@ html, body {{
 }}
 .hook-box {{
   width: 1620px;
-  text-align: left;
-  padding-left: 90px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }}
 .hook-line {{
   font-size: 108px;
   font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 1.15;
+  line-height: 1.18;
   color: #111318;
   white-space: nowrap;
 }}
@@ -239,8 +239,33 @@ html, body {{
 .hook-wave {{
   position: absolute;
   left: 0;
-  bottom: -28px;
+  bottom: -26px;
   overflow: visible;
+}}
+.hook-pills {{
+  margin-top: 68px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}}
+.hook-pill {{
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #e4e0d5;
+  font-size: 26px;
+  font-weight: 700;
+  color: #2f3542;
+  box-shadow: 0 4px 16px rgba(17, 19, 24, 0.04);
+}}
+.hook-pill i {{
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: inline-block;
 }}
 
 /* --- Scene 2: Brand Reveal (Cobalt Blue + Flowing Contours) --- */
@@ -569,16 +594,21 @@ html, body {{
 </head>
 <body>
 
-<!-- SCENE 1: Kinetic Hook -->
+<!-- SCENE 1: Immediate Thumbnail-Ready Hook -->
 <section class="scene active" id="s1">
   <div class="hook-box">
-    <div class="hook-line" id="h1">We made a font</div>
+    <div class="hook-line" id="h1">A font that automatically</div>
     <div class="hook-line">
-      <span id="h2" class="hook-span">that highlights</span>&nbsp;<span id="h3" class="hook-span">English phrases.<svg class="hook-wave" id="hookWave" width="880" height="44" viewBox="0 0 880 44" fill="none">
+      <span id="h2" class="hook-span">highlights</span>&nbsp;<span id="h3" class="hook-span">English phrases.<svg class="hook-wave" id="hookWave" width="820" height="44" viewBox="0 0 820 44" fill="none">
           <path id="hwB" stroke="#1b84f6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
           <path id="hwP" stroke="#9333ea" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
           <path id="hwA" stroke="#e58600" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
         </svg></span>
+    </div>
+    <div class="hook-pills">
+      <span class="hook-pill" id="hp1"><i style="background:#1b84f6"></i>Phrasal Verbs</span>
+      <span class="hook-pill" id="hp2"><i style="background:#9333ea"></i>Idioms</span>
+      <span class="hook-pill" id="hp3"><i style="background:#e58600"></i>Expressions</span>
     </div>
   </div>
 </section>
@@ -693,19 +723,16 @@ const easeInOut = (x) => {{
 }};
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Build smooth 3-segment squiggle SVG path sized to the EXACT rendered width of "English phrases."
-function buildWavePath(x0, x1, step, yMid, amp) {{
-  const pts = [];
-  for (let x = x0, i = 0; x <= x1 + 0.1; x += step, i++) {{
-    pts.push([x, yMid + (i % 2 === 0 ? -amp : amp)]);
+// Build smooth 3-segment flowing squiggle SVG path sized to the EXACT rendered width of "English phrases."
+function buildWavePath(x0, x1, yMid, amp, phase) {{
+  const samples = 48;
+  const freq = (Math.PI * 2) / 46;
+  let d = "";
+  for (let i = 0; i <= samples; i++) {{
+    const x = x0 + ((x1 - x0) * i) / samples;
+    const y = yMid + Math.sin(x * freq + phase) * amp;
+    d += (i === 0 ? "M " : " L ") + x.toFixed(1) + " " + y.toFixed(1);
   }}
-  let d = `M ${{pts[0][0]}} ${{pts[0][1]}}`;
-  for (let i = 0; i < pts.length - 1; i++) {{
-    const mx = (pts[i][0] + pts[i + 1][0]) / 2;
-    const my = (pts[i][1] + pts[i + 1][1]) / 2;
-    d += ` Q ${{pts[i][0]}} ${{pts[i][1]}} ${{mx}} ${{my}}`;
-  }}
-  d += ` L ${{pts[pts.length - 1][0]}} ${{pts[pts.length - 1][1]}}`;
   return d;
 }}
 const hwSvg = document.getElementById("hookWave");
@@ -713,24 +740,18 @@ const hwB = document.getElementById("hwB");
 const hwP = document.getElementById("hwP");
 const hwA = document.getElementById("hwA");
 const h3El = document.getElementById("h3");
-let lenB = 1, lenP = 1, lenA = 1;
+let waveSeg = 260;
 window.__initWave = () => {{
-  const rawW = Math.round(h3El.getBoundingClientRect().width) || 760;
-  const step = 22;
-  const seg = Math.max(step * 4, Math.round(rawW / 3 / step) * step);
-  const totalW = seg * 3;
-  hwSvg.setAttribute("width", String(totalW));
-  hwSvg.setAttribute("viewBox", `0 0 ${{totalW}} 44`);
-  hwB.setAttribute("d", buildWavePath(0, seg, step, 22, 9));
-  hwP.setAttribute("d", buildWavePath(seg, seg * 2, step, 22, 9));
-  hwA.setAttribute("d", buildWavePath(seg * 2, seg * 3, step, 22, 9));
-  lenB = hwB.getTotalLength();
-  lenP = hwP.getTotalLength();
-  lenA = hwA.getTotalLength();
-  for (const [el, L] of [[hwB, lenB], [hwP, lenP], [hwA, lenA]]) {{
-    el.style.strokeDasharray = L;
-    el.style.strokeDashoffset = L;
-  }}
+  const rawW = Math.round(h3El.getBoundingClientRect().width) || 780;
+  waveSeg = rawW / 3;
+  hwSvg.setAttribute("width", String(rawW));
+  hwSvg.setAttribute("viewBox", `0 0 ${{rawW}} 44`);
+  window.__drawHookWave(0);
+}};
+window.__drawHookWave = (phase) => {{
+  hwB.setAttribute("d", buildWavePath(0, waveSeg, 22, 8.5, phase));
+  hwP.setAttribute("d", buildWavePath(waveSeg, waveSeg * 2, 22, 8.5, phase));
+  hwA.setAttribute("d", buildWavePath(waveSeg * 2, waveSeg * 3, 22, 8.5, phase));
 }};
 window.__initWave();
 
@@ -865,37 +886,39 @@ const s5Text = document.getElementById("s5Text");
 const s5Sub = document.getElementById("s5Sub");
 const s6Content = document.getElementById("s6Content");
 
-window.__setTime = (t) => {{
-  // === SCENE 1: 0.0 -> 4.5s ===
-  if (t < 4.5) {{
-    showScene(0);
-    const p1 = easeOut((t - 0.12) / 0.45);
-    const p2 = easeOut((t - 1.00) / 0.45);
-    const p3 = easeOut((t - 1.88) / 0.45);
-    h1.style.opacity = p1;
-    h1.style.transform = `translateY(${{(1 - p1) * 30}}px)`;
-    h2.style.opacity = p2;
-    h2.style.transform = `translateY(${{(1 - p2) * 30}}px)`;
-    h3.style.opacity = p3;
-    h3.style.transform = `translateY(${{(1 - p3) * 30}}px)`;
+const hp1 = document.getElementById("hp1");
+const hp2 = document.getElementById("hp2");
+const hp3 = document.getElementById("hp3");
 
-    const wTotal = Math.max(0, Math.min(1, (t - 2.60) / 1.15));
-    const wB = easeOut(Math.min(1, wTotal * 3));
-    const wP = easeOut(Math.max(0, Math.min(1, (wTotal - 1 / 3) * 3)));
-    const wA = easeOut(Math.max(0, Math.min(1, (wTotal - 2 / 3) * 3)));
-    hwB.style.strokeDashoffset = lenB * (1 - wB);
-    hwP.style.strokeDashoffset = lenP * (1 - wP);
-    hwA.style.strokeDashoffset = lenA * (1 - wA);
-    hwB.style.opacity = wB > 0 ? 1 : 0;
-    hwP.style.opacity = wP > 0 ? 1 : 0;
-    hwA.style.opacity = wA > 0 ? 1 : 0;
+window.__setTime = (t) => {{
+  // === SCENE 1: 0.0 -> 3.6s (Full headline + 3-color wave ALREADY crisp at Frame 0!) ===
+  if (t < 3.6) {{
+    showScene(0);
+    // Keep headline 100% visible from Frame 0 so unplayed thumbnails are never blank
+    const scale = 1.0 + 0.018 * easeInOut(t / 3.6);
+    h1.style.opacity = "1";
+    h1.style.transform = `scale(${{scale}})`;
+    h2.style.opacity = "1";
+    h3.style.opacity = "1";
+    // Continuously ripple the 3-color wave smoothly across the opening
+    window.__drawHookWave(-t * 5.2);
+    // Category pills appear gracefully (already lightly present or popping in smoothly)
+    const p1 = t === 0 ? 1 : easeOut((t - 1.15) / 0.38);
+    const p2 = t === 0 ? 1 : easeOut((t - 1.32) / 0.38);
+    const p3 = t === 0 ? 1 : easeOut((t - 1.49) / 0.38);
+    // Actually keep pills softly visible from frame 0 (0.85 -> 1.0 lift at 1.2s) for an even richer poster!
+    for (const [el, dtPill] of [[hp1, t - 1.15], [hp2, t - 1.32], [hp3, t - 1.49]]) {{
+      const lift = dtPill > 0 ? Math.sin(Math.min(1, dtPill / 0.45) * Math.PI) * -8 : 0;
+      el.style.opacity = "1";
+      el.style.transform = `translateY(${{lift.toFixed(2)}}px)`;
+    }}
     return;
   }}
 
-  // === SCENE 2: 4.5 -> 7.0s ===
-  if (t < 7.0) {{
+  // === SCENE 2: 3.6 -> 6.1s ===
+  if (t < 6.1) {{
     showScene(1);
-    const dt = t - 4.5;
+    const dt = t - 3.6;
     drawContours("c2", dt, ["#0a132a", "#0d1b3d", "#071024"]);
     const pt = easeOut(dt / 0.42);
     const ps = easeOut((dt - 0.42) / 0.45);
@@ -906,10 +929,10 @@ window.__setTime = (t) => {{
     return;
   }}
 
-  // === SCENE 3: 7.0 -> 13.4s ===
-  if (t < 13.4) {{
+  // === SCENE 3: 6.1 -> 12.5s ===
+  if (t < 12.5) {{
     showScene(2);
-    const dt = t - 7.0;
+    const dt = t - 6.1;
     const isSelected = dt < 2.85;
     const ddOpen = dt >= 1.25 && dt < 2.85;
     const hoverPhrase = dt >= 1.90 && dt < 2.85;
@@ -983,10 +1006,10 @@ window.__setTime = (t) => {{
     return;
   }}
 
-  // === SCENE 4: 13.4 -> 16.6s ===
-  if (t < 16.6) {{
+  // === SCENE 4: 12.5 -> 15.7s ===
+  if (t < 15.7) {{
     showScene(3);
-    const dt = t - 13.4;
+    const dt = t - 12.5;
     const ph = easeOut(dt / 0.35);
     s4Head.style.opacity = ph;
     s4Head.style.transform = `translateY(${{(1 - ph) * 20}}px)`;
@@ -1006,10 +1029,10 @@ window.__setTime = (t) => {{
     return;
   }}
 
-  // === SCENE 5: 16.6 -> 21.0s ===
-  if (t < 21.0) {{
+  // === SCENE 5: 15.7 -> 20.1s ===
+  if (t < 20.1) {{
     showScene(4);
-    const dt = t - 16.6;
+    const dt = t - 15.7;
     const base = "She picked it up";
     const ext = "stairs.";
     let shown = base;
@@ -1031,9 +1054,9 @@ window.__setTime = (t) => {{
     return;
   }}
 
-  // === SCENE 6: 21.0 -> 24.5s ===
+  // === SCENE 6: 20.1 -> 23.6s ===
   showScene(5);
-  const dt = t - 21.0;
+  const dt = t - 20.1;
   drawContours("c6", dt, ["#1b84f6", "#9333ea", "#e58600"]);
   const p = easeOut(dt / 0.48);
   s6Content.style.opacity = p;
